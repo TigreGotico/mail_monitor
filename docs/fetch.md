@@ -3,7 +3,7 @@
 covers: the EmailClient methods, the message dictionary and what happens to the read flags
 source: mail_monitor/__init__.py:EmailClient
 generated: no
-verify: python3 -c 'import re,sys;t=open("docs/fetch.md").read();b=re.findall("```python\n(.*?)```",t,re.S);[compile(c,"docs/fetch.md","exec") for c in b];[exec(l) for c in b for l in re.findall("^(?:from [a-z_.]+ import [^(\n]+|import [a-z_., ]+)$",c,re.M)];sys.exit(not b)'
+verify: python3 -c 'import re,sys,io,os,contextlib,inspect,imaplib,unittest.mock as m;t=open("docs/fetch.md").read();c,o=re.findall("```python\n(.*?)```.*?```text\n(.*?)```",t,re.S)[0];M=m.MagicMock();M.search.return_value=("OK",[b"1"]);M.fetch.return_value=("OK",[(b"1",b"Received: by mx.example.com;\n Mon, 1 Jan 2024 10:00:00 +0000\nFrom: Reports <reports@example.com>\nSubject: Build passed\n\n0 errors\n")]);imaplib.IMAP4_SSL=lambda *a,**k:M;os.environ.update(MAIL_USER="u",MAIL_PASSWORD="p");import mail_monitor;g={};mail_monitor.sleep=lambda s:g["monitor"].stop();f=io.StringIO();r=contextlib.redirect_stdout(f);r.__enter__();exec(c,g);r.__exit__(None,None,None);d={n:p.default for n,p in inspect.signature(mail_monitor.EmailClient).parameters.items()};sys.exit(f.getvalue()!=o or any(list(inspect.signature(getattr(mail_monitor.EmailClient,n)).parameters)[1:]!=[x for x in a.split(", ") if x] for n,a in re.findall(r"^\| `(\w+)\((.*?)\)` \|",t,re.M)))'
 see: watch.md
 -->
 
@@ -22,6 +22,15 @@ client = EmailClient(os.environ["MAIL_USER"], os.environ["MAIL_PASSWORD"],
 for message in client.list_new_emails(whitelist=["reports@example.com"]):
     print(message["subject"])
 ```
+
+For one unread message with the subject `Build passed`, the output is:
+
+```text
+Build passed
+```
+
+The connection uses SSL, but the library does not check the server certificate. See
+[security](watch.md#security).
 
 ## Methods
 
