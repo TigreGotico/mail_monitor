@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.3a1](https://github.com/TigreGotico/mail_monitor/tree/0.5.3a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/mail_monitor/compare/0.5.2a1...0.5.3a1)
+
+**Merged pull requests:**
+
+- fix: verify the certificate of the IMAP server [\#7](https://github.com/TigreGotico/mail_monitor/pull/7) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.5.2a1](https://github.com/TigreGotico/mail_monitor/tree/0.5.2a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/mail_monitor/compare/0.5.1a2...0.5.2a1)
