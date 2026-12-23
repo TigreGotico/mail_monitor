@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.2a1](https://github.com/TigreGotico/mail_monitor/tree/0.5.2a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/mail_monitor/compare/0.5.1a2...0.5.2a1)
+
+**Merged pull requests:**
+
+- fix: require Python 3.11 and start fewer workflow runs [\#8](https://github.com/TigreGotico/mail_monitor/pull/8) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.5.1a2](https://github.com/TigreGotico/mail_monitor/tree/0.5.1a2) (2026-09-03)
 
 [Full Changelog](https://github.com/TigreGotico/mail_monitor/compare/ce6da1d8061644c6caf869df42cb5b7fd7a3796e...0.5.1a2)
