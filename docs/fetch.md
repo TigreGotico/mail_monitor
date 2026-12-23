@@ -29,7 +29,7 @@ For one unread message with the subject `Build passed`, the output is:
 Build passed
 ```
 
-The connection uses SSL, but the library does not check the server certificate. See
+The connection uses SSL, and the library checks the server certificate. See
 [security](watch.md#security).
 
 ## Methods

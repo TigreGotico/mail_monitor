@@ -10,13 +10,8 @@ see: docs/index.md
 `mail_monitor` reads an IMAP mailbox and calls your Python function for each message that it finds.
 It uses only the Python standard library.
 
-- `EmailClient` logs in to an IMAP server over SSL, without a certificate check, and returns a list of messages.
+- `EmailClient` logs in to an IMAP server over SSL, checks the server certificate, and returns a list of messages.
 - `EmailMonitor` is a thread that asks `EmailClient` for messages at an interval.
-
-> **The library does not check the server certificate.** It uses the default `imaplib` SSL context, which
-> accepts every certificate and every host name. An active attacker on the network path can read your
-> password and your mail. The library has no option that turns the check on. Use it only on a network path
-> that you trust.
 
 ## Install
 

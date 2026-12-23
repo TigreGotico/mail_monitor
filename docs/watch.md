@@ -40,8 +40,8 @@ reports@example.com Build passed
 ## Steps
 
 1. Put the account name and the password in environment variables. Do not write them in the source.
-2. Give the IMAP `address` and `port` of your provider. The connection always uses SSL, but
-   [the certificate is not checked](#security).
+2. Give the IMAP `address` and `port` of your provider. The connection always uses SSL, and
+   [the library checks the certificate](#security).
 3. Set `on_new_email` to a function that takes one [message dictionary](fetch.md#message-fields).
 4. Call `monitor.start()`.
 5. To stop, call `monitor.stop()`, then `monitor.join()`. The thread finishes its current wait first.
@@ -61,13 +61,13 @@ The defaults are for Gmail. Gmail needs IMAP access and an
 | `whitelist` | `None` | A list of sender addresses. The monitor skips all other senders. |
 | `mark_as_seen` | `True` | Mark each message as read during the read, before `on_new_email` gets it. |
 | `filter` | `(UNSEEN)` | The IMAP search filter. |
+| `ssl_context` | `None` | An `ssl.SSLContext`. With `None`, the library makes one with `ssl.create_default_context()`. |
 
 ## Security
 
-**The library does not check the server certificate.** It uses the default `imaplib` SSL context, which
-accepts every certificate and every host name. An active attacker on the network path can read your
-password and your mail. The library has no option that turns the check on. Use it only on a network path
-that you trust.
+**The library checks the server certificate and its host name.** On a failed check it raises
+`ssl.SSLCertVerificationError` before it sends the login. For a server with a self-signed certificate, give
+`ssl_context=ssl.create_default_context(cafile="server.pem")`.
 
 The library sends the account name and the password with the IMAP `LOGIN` command.
 
