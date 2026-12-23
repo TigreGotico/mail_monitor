@@ -1,60 +1,55 @@
 # mail_monitor
+<!-- agent-hint
+covers: what mail_monitor does, how to install it, and one offline example
+source: mail_monitor/__init__.py, pyproject.toml
+generated: no
+verify: python3 -c 'import re,sys,subprocess;t=open("README.md").read();p=re.findall("```python\n(.*?)```\n\n```text\n(.*?)```",t,re.S);sys.exit(not p or any(subprocess.run([sys.executable,"-c",c],capture_output=True,text=True).stdout!=o for c,o in p))'
+see: docs/index.md
+-->
 
-A small utility to watch an IMAP mailbox for new email and react to it in Python.
-It has no dependencies outside the Python standard library.
+`mail_monitor` reads an IMAP mailbox and calls your Python function for each message that it finds.
+It uses only the Python standard library.
 
-It has two pieces:
-
-- `EmailClient` — logs into an IMAP server and fetches emails (all, unseen, or
-  already-seen), optionally filtered to a sender whitelist.
-- `EmailMonitor` — a background `Thread` that polls `EmailClient` on an
-  interval and calls a callback for each new email.
+- `EmailClient` logs in to an IMAP server over SSL, checks the server certificate, and returns a list of messages.
+- `EmailMonitor` is a thread that asks `EmailClient` for messages at an interval.
 
 ## Install
 
 ```bash
-pip install mail_monitor
+uv pip install --prerelease=allow mail_monitor
 ```
 
-## Usage
+## Quickstart
+
+This example needs no server. It shows how the library turns an HTML message into text.
 
 ```python
-from mail_monitor import EmailMonitor
+from email.message import EmailMessage
+from mail_monitor import EmailClient, html_to_text
 
-mail = "me@example.com"
-password = "app-password"  # use an app password, not your real password
+message = EmailMessage()
+message.set_content("<h1>Report</h1><p>All <b>12</b> jobs passed.</p>", subtype="html")
 
-monitor = EmailMonitor(mail, password, time_between_checks=30)
-
-
-def new_email(email):
-    print(email["sender"], email["subject"], email["payload"])
-
-
-monitor.on_new_email = new_email
-monitor.start()  # runs in a background thread
+print(EmailClient.get_body(message))
+print(html_to_text("<div>a &amp; b</div><script>x()</script>"))
 ```
 
-Each email is delivered as a dict: `{"sender", "email", "payload", "ts", "subject"}`.
-`payload` is always plain text: a multipart message's `text/plain` part is
-used when present, and an HTML-only message is stripped of markup with a
-small stdlib parser.
-
-## IMAP configuration
-
-`EmailMonitor` and `EmailClient` default to Gmail (`imap.gmail.com:993`, folder
-`inbox`). Gmail requires IMAP access to be enabled and an
-[app password](https://myaccount.google.com/apppasswords) — a regular Google
-account password will not work. For other providers, pass `address` and
-`port` for their IMAP server.
-
-```python
-EmailMonitor(mail, password, address="imap.example.com", port=993)
+```text
+Report
+All 12 jobs passed.
+a & b
 ```
 
-Never hardcode credentials in source — load them from environment variables
-or a secrets file that is not committed.
+To read a real mailbox, see [Watch a mailbox](docs/watch.md).
+
+## Documentation
+
+| Page | What you get there |
+| :--- | :--- |
+| [Index](docs/index.md) | The reading order. |
+| [Watch a mailbox](docs/watch.md) | A monitor thread, its options and its limits. |
+| [Fetch messages](docs/fetch.md) | One-time reads, the message fields and the read flags. |
 
 ## License
 
-Apache-2.0.
+[Apache-2.0](LICENSE).
