@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.3a2](https://github.com/TigreGotico/mail_monitor/tree/0.5.3a2) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/mail_monitor/compare/0.5.3a1...0.5.3a2)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#6](https://github.com/TigreGotico/mail_monitor/pull/6) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.5.3a1](https://github.com/TigreGotico/mail_monitor/tree/0.5.3a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/mail_monitor/compare/0.5.2a1...0.5.3a1)
