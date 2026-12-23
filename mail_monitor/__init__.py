@@ -2,6 +2,7 @@ import imaplib
 import email
 import email.header
 import email.utils
+import ssl
 from html.parser import HTMLParser
 from time import sleep, mktime
 from threading import Thread, Event
@@ -52,13 +53,23 @@ def html_to_text(html):
 
 
 class EmailClient:
+    """Read messages from an IMAP server over TLS.
+
+    The server certificate must be valid for ``address`` and signed by an
+    authority that the system trusts, else ``list_emails`` raises
+    ``ssl.SSLCertVerificationError`` before it sends the login. For a server
+    with a self-signed certificate, pass a context that trusts that
+    certificate: ``ssl.create_default_context(cafile="server.pem")``.
+    """
+
     def __init__(self, account, password, address="imap.gmail.com",
-                 port=993, folder="inbox"):
+                 port=993, folder="inbox", ssl_context=None):
         self.account = account
         self.password = password
         self.port = port
         self.address = address
         self.folder = folder
+        self.ssl_context = ssl_context or ssl.create_default_context()
 
     def list_old_emails(self, whitelist=None):
         return self.list_emails(whitelist, mark_as_seen=False,
@@ -76,7 +87,8 @@ class EmailClient:
         dicts in the format :{name,sender,subject}
         whitelist: the a list of emails that it will return
         """
-        M = imaplib.IMAP4_SSL(str(self.address), port=int(self.port))
+        M = imaplib.IMAP4_SSL(str(self.address), port=int(self.port),
+                              ssl_context=self.ssl_context)
         M.login(str(self.account), str(self.password))  # Login
         M.select(str(self.folder))
 
@@ -175,16 +187,19 @@ class EmailMonitor(Thread):
     """
     enable less secure apps https://myaccount.google.com/lesssecureapps
     enable imap  https://mail.google.com/mail/u/1/?tab=mm#settings/fwdandpop
+
+    ssl_context: see EmailClient
     """
     def __init__(self, mail, password, address="imap.gmail.com", port=993,
                  folder="inbox", time_between_checks=30, whitelist=None,
-                 mark_as_seen = True, filter="(UNSEEN)"):
+                 mark_as_seen = True, filter="(UNSEEN)", ssl_context=None):
         super().__init__()
         self.mark_as_seen = mark_as_seen
         self.time_between_checks = time_between_checks
         self.whitelist = whitelist
         self.filter = filter
-        self.email = EmailClient(mail, password, address, port, folder)
+        self.email = EmailClient(mail, password, address, port, folder,
+                                 ssl_context)
         self.stop_event = Event()
 
     def run(self):
