@@ -7,7 +7,7 @@ name = "mail_monitor"
 dynamic = ["version"]
 description = "Simple util to monitor an IMAP mailbox for new email"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
 authors = [{name = "JarbasAi", email = "jarbasai@mailfence.com"}]
 keywords = ["email", "imap", "monitor"]
